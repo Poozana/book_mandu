@@ -1,0 +1,92 @@
+{% extends 'store/admin_base.html' %}
+{% block admin_title %}Sales Predictions{% endblock %}
+{% block admin_page_heading %}Predictions{% endblock %}
+{% block nav_predictions %}active{% endblock %}
+{% block admin_content %}
+<h1 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--dark);margin-bottom:0.5rem">📈 Sales Predictions</h1>
+<p style="color:var(--text-muted);margin-bottom:1.5rem">Based on purchase history and view trends from the last 30 days.</p>
+
+<div class="grid-2" style="margin-bottom:1.5rem">
+    <!-- Fast Selling Last 30 Days -->
+    <div class="card">
+        <div class="card-header"><div class="card-title">🔥 Fastest Selling (Last 30 Days)</div></div>
+        <table>
+            <thead><tr><th>Rank</th><th>Book</th><th>Units Sold</th><th>Action</th></tr></thead>
+            <tbody>
+            {% for item in recent_sold %}
+            <tr>
+                <td><strong style="color:var(--amber);font-size:1.1rem">{{ forloop.counter }}</strong></td>
+                <td>
+                    <div style="font-weight:700;font-size:0.88rem">{{ item.book__title|truncatechars:30 }}</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted)">{{ item.book__author }}</div>
+                </td>
+                <td><span style="font-weight:900;color:var(--sage);font-size:1rem">{{ item.recent_qty }}</span> <span style="font-size:0.78rem;color:var(--text-muted)">units</span></td>
+                <td><a href="{% url 'admin_edit_book' item.book__id %}" class="btn btn-sm btn-primary">Restock</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--text-muted)">No sales data yet</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- All Time Bestsellers -->
+    <div class="card">
+        <div class="card-header"><div class="card-title">🏆 All-Time Bestsellers</div></div>
+        <table>
+            <thead><tr><th>Rank</th><th>Book</th><th>Total Sold</th><th>Stock</th></tr></thead>
+            <tbody>
+            {% for book in bestsellers %}
+            <tr>
+                <td><strong style="color:var(--amber);font-size:1.1rem">{{ forloop.counter }}</strong></td>
+                <td>
+                    <div style="font-weight:700;font-size:0.88rem">{{ book.title|truncatechars:28 }}</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted)">{{ book.author }}</div>
+                </td>
+                <td><span style="font-weight:900;color:var(--brown)">{{ book.sales_count }}</span></td>
+                <td>
+                    <span class="badge {% if book.stock < 5 %}badge-cancelled{% elif book.stock < 15 %}badge-warning{% else %}badge-paid{% endif %}">
+                        {{ book.stock }} left
+                    </span>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Trending by Views -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">👁️ Trending by Views (Potential Future Sellers)</div>
+        <span style="font-size:0.82rem;color:var(--text-muted)">High views = likely upcoming purchases — consider restocking</span>
+    </div>
+    <table>
+        <thead><tr><th>Rank</th><th>Book</th><th>Views (30 days)</th><th>Prediction</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for item in trending_viewed %}
+        <tr>
+            <td><strong style="color:var(--amber)">{{ forloop.counter }}</strong></td>
+            <td>
+                <div style="font-weight:700;font-size:0.88rem">{{ item.book__title|truncatechars:35 }}</div>
+            </td>
+            <td><span style="font-weight:700">{{ item.view_count }}</span> views</td>
+            <td>
+                {% if item.view_count > 50 %}
+                <span class="badge badge-cancelled">🔴 High Demand — Restock Now</span>
+                {% elif item.view_count > 20 %}
+                <span class="badge badge-warning">🟡 Medium Demand — Monitor</span>
+                {% else %}
+                <span class="badge badge-paid">🟢 Low Demand — OK</span>
+                {% endif %}
+            </td>
+            <td><a href="{% url 'admin_edit_book' item.book__id %}" class="btn btn-sm btn-primary">Edit Stock</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-muted)">No view data yet — views are tracked as customers browse</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

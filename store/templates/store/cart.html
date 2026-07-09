@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Shopping Cart — Bookmandu{% endblock %}
+{% block content %}
+<div class="main-content">
+    <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--dark);margin-bottom:1.5rem">
+        <i class="fas fa-shopping-cart" style="color:var(--amber)"></i> Shopping Cart
+        <span style="font-size:1rem;color:var(--text-muted);font-weight:400">({{ cart.item_count }} item{{ cart.item_count|pluralize }})</span>
+    </h1>
+
+    {% if cart.items.all %}
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start">
+        <!-- Cart Items -->
+        <div>
+            {% for item in cart.items.all %}
+            <div style="background:var(--white);border-radius:16px;padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow);display:flex;gap:1.5rem;align-items:center">
+                <div style="width:70px;height:90px;border-radius:10px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--brown),var(--amber))">
+                    {% if item.book.cover_image %}<img src="{{ item.book.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">{% else %}<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:white"><i class="fas fa-book"></i></div>{% endif %}
+                </div>
+                <div style="flex:1">
+                    <a href="{% url 'book_detail' item.book.pk %}" style="font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--dark)">{{ item.book.title }}</a>
+                    <div style="color:var(--text-muted);font-size:0.85rem;margin-top:0.2rem">{{ item.book.author }}</div>
+                    <div style="font-weight:700;color:var(--brown);margin-top:0.5rem">Rs{{ item.book.price }} each</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.75rem">
+                    <form method="post" action="{% url 'update_cart' item.id %}" style="display:flex;align-items:center;gap:0.5rem">
+                        {% csrf_token %}
+                        <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" class="btn btn-outline btn-sm" style="width:32px;height:32px;padding:0;justify-content:center">−</button>
+                        <span style="font-weight:700;min-width:20px;text-align:center">{{ item.quantity }}</span>
+                        <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" class="btn btn-outline btn-sm" style="width:32px;height:32px;padding:0;justify-content:center">+</button>
+                    </form>
+                    <div style="font-weight:900;color:var(--dark);font-size:1.1rem;min-width:70px;text-align:right">Rs{{ item.subtotal }}</div>
+                    <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-danger btn-sm" style="padding:0.4rem 0.7rem"><i class="fas fa-trash"></i></a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Summary -->
+        <div style="background:var(--white);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);position:sticky;top:90px">
+            <h3 style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:1.5rem;color:var(--dark)">Order Summary</h3>
+            {% for item in cart.items.all %}
+            <div style="display:flex;justify-content:space-between;font-size:0.88rem;color:var(--text-muted);margin-bottom:0.5rem">
+                <span>{{ item.book.title|truncatechars:25 }} ×{{ item.quantity }}</span>
+                <span>Rs{{ item.subtotal }}</span>
+            </div>
+            {% endfor %}
+            <div style="border-top:1px solid var(--border);margin:1rem 0;padding-top:1rem">
+                <div style="display:flex;justify-content:space-between;font-size:0.9rem;color:var(--text-muted);margin-bottom:0.5rem">
+                    <span>Subtotal</span><span>Rs{{ cart.total }}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.9rem;color:var(--text-muted);margin-bottom:0.5rem">
+                    <span>Shipping</span><span style="color:var(--sage)">Free</span>
+                </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:1.2rem;font-weight:900;color:var(--dark);margin-bottom:1.5rem">
+                <span>Total</span><span style="color:var(--brown)">Rs{{ cart.total }}</span>
+            </div>
+            <a href="{% url 'checkout' %}" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1rem;padding:0.9rem">Proceed to Checkout <i class="fas fa-arrow-right"></i></a>
+            <a href="{% url 'book_list' %}" class="btn btn-outline" style="width:100%;justify-content:center;margin-top:0.75rem">Continue Shopping</a>
+        </div>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:4rem;background:var(--white);border-radius:20px;box-shadow:var(--shadow)">
+        <i class="fas fa-shopping-cart" style="font-size:4rem;color:var(--border);margin-bottom:1rem;display:block"></i>
+        <h2 style="font-family:'Playfair Display',serif;margin-bottom:0.5rem;color:var(--dark)">Your cart is empty</h2>
+        <p style="color:var(--text-muted);margin-bottom:2rem">Discover great books and add them to your cart.</p>
+        <a href="{% url 'book_list' %}" class="btn btn-primary">Browse Books</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}My Wishlist — Bookmandu{% endblock %}
+{% block content %}
+<div class="main-content">
+    <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--dark);margin-bottom:1.5rem">
+        <i class="fas fa-heart" style="color:var(--rust)"></i> My Wishlist
+        <span style="font-size:1rem;color:var(--text-muted);font-weight:400">({{ books.count }} item{{ books.count|pluralize }})</span>
+    </h1>
+    {% if books %}
+    <div class="books-grid-lg">
+        {% for book in books %}{% include 'store/partials/book_card.html' %}{% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:4rem;background:var(--white);border-radius:20px;box-shadow:var(--shadow)">
+        <i class="fas fa-heart" style="font-size:3.5rem;color:var(--border);display:block;margin-bottom:1rem"></i>
+        <h2 style="font-family:'Playfair Display',serif;margin-bottom:0.5rem">Your wishlist is empty</h2>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem">Click the ♡ heart icon on any book to save it here.</p>
+        <a href="{% url 'book_list' %}" class="btn btn-primary">Discover Books</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

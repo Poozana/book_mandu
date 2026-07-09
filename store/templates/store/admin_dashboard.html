@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — PageTurn</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --dark:#1a1208; --brown:#5c3d2e; --amber:#d4a843; --amber-light:#f0c96b;
+            --cream:#faf7f2; --white:#ffffff; --border:#e8ddd0; --text:#2d2013;
+            --text-muted:#7a6652; --rust:#c0392b; --sage:#6b8f71;
+            --sidebar-w: 260px;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Lato',sans-serif; background:#f0ebe3; color:var(--text); display:flex; min-height:100vh; }
+
+        /* Sidebar */
+        .sidebar {
+            width:var(--sidebar-w); background:var(--dark); position:fixed;
+            top:0; left:0; height:100vh; overflow-y:auto; z-index:100;
+            display:flex; flex-direction:column;
+        }
+        .sidebar-brand { padding:1.5rem; border-bottom:1px solid rgba(255,255,255,0.08); }
+        .sidebar-brand .logo { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:900; color:var(--amber); }
+        .sidebar-brand .role { font-size:0.75rem; color:rgba(255,255,255,0.4); margin-top:2px; text-transform:uppercase; letter-spacing:1px; }
+        .sidebar-nav { padding:1rem 0; flex:1; }
+        .nav-section { padding:0.5rem 1rem; font-size:0.7rem; color:rgba(255,255,255,0.3); text-transform:uppercase; letter-spacing:1.5px; margin-top:0.5rem; }
+        .nav-item { display:flex; align-items:center; gap:0.75rem; padding:0.75rem 1.5rem; color:rgba(255,255,255,0.65); font-size:0.9rem; transition:all 0.2s; cursor:pointer; text-decoration:none; }
+        .nav-item:hover { background:rgba(255,255,255,0.06); color:var(--amber); }
+        .nav-item.active { background:rgba(212,168,67,0.12); color:var(--amber); border-right:3px solid var(--amber); }
+        .nav-item i { width:18px; text-align:center; }
+        .nav-badge { margin-left:auto; background:var(--rust); color:white; border-radius:10px; padding:1px 7px; font-size:0.7rem; font-weight:700; }
+        .sidebar-footer { padding:1rem 1.5rem; border-top:1px solid rgba(255,255,255,0.08); }
+        .sidebar-footer a { display:flex; align-items:center; gap:0.75rem; color:rgba(255,255,255,0.5); font-size:0.85rem; transition:color 0.2s; }
+        .sidebar-footer a:hover { color:var(--rust); }
+
+        /* Main */
+        .main { margin-left:var(--sidebar-w); flex:1; display:flex; flex-direction:column; }
+        .topbar { background:var(--white); padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+        .topbar-title { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:900; color:var(--dark); }
+        .topbar-right { display:flex; align-items:center; gap:1rem; }
+        .admin-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--brown),var(--amber)); display:flex; align-items:center; justify-content:center; color:white; font-weight:700; font-size:0.9rem; }
+        .content { padding:2rem; flex:1; }
+
+        /* Stats Cards */
+        .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin-bottom:2rem; }
+        .stat-card { background:var(--white); border-radius:16px; padding:1.5rem; box-shadow:0 2px 12px rgba(92,61,46,0.08); display:flex; align-items:center; gap:1.25rem; }
+        .stat-icon { width:54px; height:54px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0; }
+        .stat-icon.amber { background:rgba(212,168,67,0.15); color:var(--amber); }
+        .stat-icon.blue { background:rgba(52,152,219,0.12); color:#3498db; }
+        .stat-icon.green { background:rgba(107,143,113,0.15); color:var(--sage); }
+        .stat-icon.red { background:rgba(192,57,43,0.12); color:var(--rust); }
+        .stat-value { font-size:1.8rem; font-weight:900; color:var(--dark); line-height:1; }
+        .stat-label { font-size:0.82rem; color:var(--text-muted); margin-top:3px; }
+        .stat-change { font-size:0.78rem; margin-top:4px; }
+        .stat-change.up { color:var(--sage); }
+        .stat-change.down { color:var(--rust); }
+
+        /* Cards */
+        .card { background:var(--white); border-radius:16px; box-shadow:0 2px 12px rgba(92,61,46,0.08); overflow:hidden; }
+        .card-header { padding:1.25rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+        .card-title { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--dark); }
+        .card-body { padding:1.5rem; }
+
+        /* Table */
+        table { width:100%; border-collapse:collapse; }
+        th { padding:0.75rem 1rem; text-align:left; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); border-bottom:2px solid var(--border); }
+        td { padding:0.85rem 1rem; border-bottom:1px solid var(--border); font-size:0.88rem; }
+        tr:last-child td { border-bottom:none; }
+        tr:hover td { background:var(--cream); }
+
+        /* Status */
+        .badge { padding:3px 10px; border-radius:20px; font-size:0.75rem; font-weight:700; }
+        .badge-pending { background:#fff3cd; color:#856404; }
+        .badge-processing { background:#d1ecf1; color:#0c5460; }
+        .badge-shipped { background:#d4edda; color:#155724; }
+        .badge-delivered { background:#c3e6cb; color:#155724; }
+        .badge-cancelled { background:#f8d7da; color:#721c24; }
+        .badge-paid { background:#d4edda; color:#155724; }
+        .badge-warning { background:#fff3cd; color:#856404; }
+
+        /* Grid layouts */
+        .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+        .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.5rem; }
+
+        /* Btn */
+        .btn { display:inline-flex; align-items:center; gap:0.4rem; padding:0.5rem 1rem; border-radius:8px; font-size:0.85rem; font-weight:700; cursor:pointer; border:none; text-decoration:none; transition:all 0.2s; }
+        .btn-primary { background:var(--amber); color:var(--dark); }
+        .btn-primary:hover { background:var(--amber-light); }
+        .btn-dark { background:var(--dark); color:var(--cream); }
+        .btn-sm { padding:0.35rem 0.75rem; font-size:0.8rem; }
+        .btn-danger { background:var(--rust); color:white; }
+
+        /* Progress bar */
+        .progress { background:var(--border); border-radius:10px; height:6px; overflow:hidden; }
+        .progress-bar { height:100%; border-radius:10px; background:var(--amber); }
+
+        @media (max-width:1024px) { .stats-grid { grid-template-columns:repeat(2,1fr); } }
+        @media (max-width:768px) { .sidebar { transform:translateX(-100%); } .main { margin-left:0; } }
+    </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <div class="logo">Bookmandu</div>
+        <div class="role">Admin Panel</div>
+    </div>
+    
+    <nav class="sidebar-nav">
+        <div class="nav-section">Main</div>
+        <a href="{% url 'admin_dashboard' %}" class="nav-item active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+        <a href="{% url 'admin_books' %}" class="nav-item"><i class="fas fa-book"></i> Books</a>
+        <a href="{% url 'admin_orders' %}" class="nav-item"><i class="fas fa-box"></i> Orders <span class="nav-badge">{{ pending_orders|length }}</span></a>
+        <a href="{% url 'admin_users' %}" class="nav-item"><i class="fas fa-users"></i> Users</a>
+        <div class="nav-section">Analytics</div>
+        <a href="{% url 'admin_predictions' %}" class="nav-item"><i class="fas fa-chart-line"></i> Sales Predictions</a>
+        <div class="nav-section">Store</div>
+        <a href="{% url 'home' %}" class="nav-item"><i class="fas fa-store"></i> View Store</a>
+        <a href="{% url 'admin_add_book' %}" class="nav-item"><i class="fas fa-plus-circle"></i> Add New Book</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="{% url 'user_logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main">
+    <div class="topbar">
+        <div class="topbar-title">Dashboard Overview</div>
+        <div class="topbar-right">
+            <span style="font-size:0.85rem;color:var(--text-muted)">Welcome back, <strong>{{ request.user.first_name|default:request.user.username }}</strong></span>
+            <div class="admin-avatar">{{ request.user.first_name.0|default:request.user.username.0|upper }}</div>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon amber"><i class="fas fa-dollar-sign"></i></div>
+                <div>
+                    <div class="stat-value">Rs{{ total_revenue|floatformat:0 }}</div>
+                    <div class="stat-label">Total Revenue</div>
+                    <div class="stat-change up"><i class="fas fa-arrow-up"></i> All time</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-shopping-bag"></i></div>
+                <div>
+                    <div class="stat-value">{{ total_orders|floatformat:0 }}</div>
+                    <div class="stat-label">Total Orders</div>
+                    <div class="stat-change up"><i class="fas fa-arrow-up"></i> All time</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-book"></i></div>
+                <div>
+                    <div class="stat-value">{{ total_books }}</div>
+                    <div class="stat-label">Total Books</div>
+                    <div class="stat-change"><i class="fas fa-minus"></i> In catalog</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="stat-value">{{ total_users }}</div>
+                    <div class="stat-label">Customers</div>
+                    <div class="stat-change up"><i class="fas fa-arrow-up"></i> Registered</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid-2" style="margin-bottom:1.5rem">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-chart-bar" style="color:var(--amber)"></i> Monthly Revenue</div>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fas fa-chart-pie" style="color:var(--amber)"></i> Sales by Category</div>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoryChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fast Selling + Low Stock -->
+        <div class="grid-2" style="margin-bottom:1.5rem">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">🔥 Fast Selling Books</div>
+                    <a href="{% url 'admin_predictions' %}" class="btn btn-sm btn-dark">View All</a>
+                </div>
+                <table>
+                    <thead><tr><th>Book</th><th>Sales</th><th>Stock</th></tr></thead>
+                    <tbody>
+                    {% for book in fast_selling %}
+                    <tr>
+                        <td>
+                            <div style="font-weight:700;font-size:0.88rem">{{ book.title|truncatechars:30 }}</div>
+                            <div style="color:var(--text-muted);font-size:0.78rem">{{ book.author }}</div>
+                        </td>
+                        <td><span style="font-weight:700;color:var(--sage)">{{ book.sales_count }}</span></td>
+                        <td>
+                            <span class="badge {% if book.stock < 5 %}badge-cancelled{% elif book.stock < 10 %}badge-warning{% else %}badge-paid{% endif %}">
+                                {{ book.stock }} left
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">⚠️ Low Stock Alert</div>
+                    <a href="{% url 'admin_books' %}" class="btn btn-sm btn-danger">Manage</a>
+                </div>
+                <table>
+                    <thead><tr><th>Book</th><th>Stock</th><th>Action</th></tr></thead>
+                    <tbody>
+                    {% for book in low_stock %}
+                    <tr>
+                        <td>
+                            <div style="font-weight:700;font-size:0.88rem">{{ book.title|truncatechars:25 }}</div>
+                            <div style="color:var(--text-muted);font-size:0.78rem">{{ book.author }}</div>
+                        </td>
+                        <td><span class="badge badge-cancelled">{{ book.stock }} left</span></td>
+                        <td><a href="{% url 'admin_edit_book' book.pk %}" class="btn btn-sm btn-primary">Restock</a></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:2rem"><i class="fas fa-check-circle" style="color:var(--sage)"></i> All books well stocked</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-clock" style="color:var(--amber)"></i> Recent Orders</div>
+                <a href="{% url 'admin_orders' %}" class="btn btn-sm btn-dark">View All Orders</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td><strong>#{{ order.id }}</strong></td>
+                    <td>
+                        <div style="font-weight:700">{{ order.shipping_name }}</div>
+                        <div style="font-size:0.78rem;color:var(--text-muted)">{{ order.user.username }}</div>
+                    </td>
+                    <td>{{ order.items.count }} book{{ order.items.count|pluralize }}</td>
+                    <td><strong>Rs{{ order.total_amount }}</strong></td>
+                    <td>
+                        <span class="badge {% if order.payment_status == 'paid' %}badge-paid{% else %}badge-warning{% endif %}">
+                            {{ order.payment_status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span>
+                    </td>
+                    <td style="color:var(--text-muted);font-size:0.82rem">{{ order.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <form method="post" action="{% url 'admin_update_order' order.id %}" style="display:inline">
+                            {% csrf_token %}
+                            <select name="status" onchange="this.form.submit()" style="font-size:0.78rem;padding:0.3rem;border-radius:6px;border:1px solid var(--border)">
+                                {% for val, label in order.STATUS_CHOICES %}
+                                <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:2rem">No orders yet</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script>
+// Revenue Chart
+const monthlyData = {{ monthly_sales|safe }};
+const labels = monthlyData.map(d => {
+    const date = new Date(d.month);
+    return date.toLocaleDateString('en-US', {month:'short', year:'numeric'});
+});
+const revenues = monthlyData.map(d => parseFloat(d.total || 0));
+
+new Chart(document.getElementById('revenueChart'), {
+    type: 'bar',
+    data: {
+        labels: labels.length ? labels : ['No data'],
+        datasets: [{
+            label: 'Revenue ($)',
+            data: revenues.length ? revenues : [0],
+            backgroundColor: 'rgba(212,168,67,0.7)',
+            borderColor: '#d4a843',
+            borderWidth: 2,
+            borderRadius: 8,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } }, x: { grid: { display: false } } }
+    }
+});
+
+// Category Chart
+const catData = {{ cat_sales|safe }};
+new Chart(document.getElementById('categoryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: catData.map(c => c.name || 'Unknown'),
+        datasets: [{
+            data: catData.map(c => c.total_sales || 0),
+            backgroundColor: ['#d4a843','#5c3d2e','#6b8f71','#c0392b','#3498db'],
+            borderWidth: 0,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+        cutout: '65%'
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}My Orders — Bookmandu{% endblock %}
+{% block content %}
+<div class="main-content">
+    <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--dark);margin-bottom:1.5rem"><i class="fas fa-box" style="color:var(--amber)"></i> My Orders</h1>
+    {% if orders %}
+    {% for order in orders %}
+    <div style="background:var(--white);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);margin-bottom:1.25rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+            <div style="display:flex;align-items:center;gap:1rem">
+                <span style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;color:var(--amber)">#{{ order.id }}</span>
+                <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                <span class="status-badge {% if order.payment_status == 'paid' %}status-delivered{% else %}status-pending{% endif %}">{{ order.payment_status|title }}</span>
+            </div>
+            <div style="color:var(--text-muted);font-size:0.85rem">{{ order.created_at|date:"F d, Y" }}</div>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+            {% for item in order.items.all %}
+            <div style="font-size:0.88rem;color:var(--text-muted)">{{ item.title }} ×{{ item.quantity }}</div>
+            {% endfor %}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:1rem">
+            <div style="font-size:1rem;font-weight:900;color:var(--brown)">Total: Rs{{ order.total_amount }}</div>
+            <div style="font-size:0.85rem;color:var(--text-muted)">{{ order.get_payment_method_display }}</div>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div style="text-align:center;padding:4rem;background:var(--white);border-radius:20px;box-shadow:var(--shadow)">
+        <i class="fas fa-box-open" style="font-size:3.5rem;color:var(--border);display:block;margin-bottom:1rem"></i>
+        <h2 style="font-family:'Playfair Display',serif;margin-bottom:0.5rem">No orders yet</h2>
+        <p style="color:var(--text-muted);margin-bottom:1.5rem">Start shopping to see your orders here.</p>
+        <a href="{% url 'book_list' %}" class="btn btn-primary">Browse Books</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

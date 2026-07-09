@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }} — PageTurn{% endblock %}
+{% block admin_page_heading %} - PageTurn{% endblock %}
+{% block content %}
+<div class="main-content">
+    <div class="breadcrumb">
+        <a href="{% url 'home' %}">Home</a> <i class="fas fa-chevron-right" style="font-size:0.7rem"></i>
+        <a href="{% url 'book_list' %}">Books</a> <i class="fas fa-chevron-right" style="font-size:0.7rem"></i>
+        {% if book.category %}<a href="{% url 'book_list' %}?category={{ book.category.slug }}">{{ book.category.name }}</a> <i class="fas fa-chevron-right" style="font-size:0.7rem"></i>{% endif %}
+        <span>{{ book.title }}</span>
+    </div>
+
+    <!-- Book Detail -->
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:3rem;margin-bottom:3rem">
+        <!-- Cover -->
+        <div>
+            <div style="border-radius:16px;overflow:hidden;box-shadow:var(--shadow-lg);aspect-ratio:3/4;background:linear-gradient(135deg,var(--brown),var(--amber))">
+                {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" style="width:100%;height:100%;object-fit:cover">
+                {% else %}
+                <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center;padding:2rem">
+                    <i class="fas fa-book-open" style="font-size:4rem;opacity:0.8;margin-bottom:1rem"></i>
+                    <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;line-height:1.3">{{ book.title }}</div>
+                    <div style="opacity:0.8;margin-top:0.5rem;font-size:0.9rem">{{ book.author }}</div>
+                </div>
+                {% endif %}
+            </div>
+            <!-- Actions -->
+            <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:0.75rem">
+                {% if book.is_in_stock %}
+                <a href="{% url 'add_to_cart' book.pk %}" class="btn btn-primary" style="justify-content:center;width:100%;font-size:1rem;padding:0.9rem">
+                    <i class="fas fa-cart-plus"></i> Add to Cart
+                </a>
+                {% else %}
+                <button class="btn" style="background:var(--border);color:var(--text-muted);cursor:not-allowed;justify-content:center" disabled>Out of Stock</button>
+                {% endif %}
+                {% if user.is_authenticated %}
+                <a href="{% url 'toggle_wishlist' book.pk %}" class="btn btn-outline" style="justify-content:center">
+                    <i class="{% if in_wishlist %}fas{% else %}far{% endif %} fa-heart" style="color:var(--rust)"></i>
+                    {% if in_wishlist %}Remove from{% else %}Add to{% endif %} Wishlist
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Info -->
+        <div>
+            {% if book.category %}<div style="color:var(--amber);font-weight:700;font-size:0.82rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem">{{ book.category.name }}</div>{% endif %}
+            <h1 style="font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:900;color:var(--dark);line-height:1.2;margin-bottom:0.5rem">{{ book.title }}</h1>
+            <p style="color:var(--text-muted);font-size:1.05rem;margin-bottom:1.25rem">by <strong style="color:var(--brown)">{{ book.author }}</strong></p>
+
+            <!-- Rating Summary -->
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+                <div style="display:flex;gap:3px">
+                    {% with avg=book.average_rating %}
+                    {% for i in "12345" %}
+                    <i class="{% if forloop.counter <= avg %}fas{% else %}far{% endif %} fa-star" style="color:var(--amber-light);font-size:1.2rem"></i>
+                    {% endfor %}
+                    {% endwith %}
+                </div>
+                <span style="font-size:1.5rem;font-weight:900;color:var(--dark)">{{ book.average_rating }}</span>
+                <span style="color:var(--text-muted)">{{ book.review_count }} review{{ book.review_count|pluralize }}</span>
+            </div>
+
+            <!-- Price & Stock -->
+            <div style="display:flex;align-items:center;gap:2rem;padding:1.5rem;background:var(--cream);border-radius:12px;margin-bottom:1.5rem">
+                <div>
+                    <div style="font-size:2rem;font-weight:900;color:var(--brown)">Rs{{ book.price }}</div>
+                    <div style="font-size:0.85rem;color:var(--text-muted)">
+                        {% if book.is_in_stock %}<span style="color:var(--sage)"><i class="fas fa-check-circle"></i> In Stock ({{ book.stock }} left)</span>{% else %}<span style="color:var(--rust)"><i class="fas fa-times-circle"></i> Out of Stock</span>{% endif %}
+                    </div>
+                </div>
+                <div style="border-left:1px solid var(--border);padding-left:2rem;display:flex;gap:2rem">
+                    {% if book.pages %}<div style="text-align:center"><div style="font-weight:700;color:var(--dark)">{{ book.pages }}</div><div style="font-size:0.78rem;color:var(--text-muted)">Pages</div></div>{% endif %}
+                    <div style="text-align:center"><div style="font-weight:700;color:var(--dark)">{{ book.language }}</div><div style="font-size:0.78rem;color:var(--text-muted)">Language</div></div>
+                    <div style="text-align:center"><div style="font-weight:700;color:var(--dark)">{{ book.sales_count }}</div><div style="font-size:0.78rem;color:var(--text-muted)">Sold</div></div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:0.75rem;color:var(--dark)">About this book</h3>
+            <p style="color:var(--text-muted);line-height:1.8;font-size:0.95rem">{{ book.description }}</p>
+        </div>
+    </div>
+
+    <!-- Rating Breakdown + Reviews -->
+    <div style="display:grid;grid-template-columns:300px 1fr;gap:3rem">
+        <!-- Breakdown -->
+        <div>
+            <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.5rem">Rating Breakdown</h2>
+            <div style="background:var(--white);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow)">
+                <div style="text-align:center;margin-bottom:1.5rem">
+                    <div style="font-size:3.5rem;font-weight:900;color:var(--dark);line-height:1">{{ book.average_rating }}</div>
+                    <div style="display:flex;justify-content:center;gap:3px;margin:0.5rem 0">
+                        {% for i in "12345" %}<i class="fas fa-star" style="color:var(--amber-light)"></i>{% endfor %}
+                    </div>
+                    <div style="color:var(--text-muted);font-size:0.88rem">{{ book.review_count }} reviews</div>
+                </div>
+                {% for rating, data in rating_breakdown.items %}
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem">
+                    <span style="font-size:0.82rem;width:20px;text-align:right;color:var(--brown);font-weight:700">{{ rating }}</span>
+                    <i class="fas fa-star" style="color:var(--amber-light);font-size:0.75rem"></i>
+                    <div style="flex:1;background:var(--border);border-radius:10px;height:8px;overflow:hidden">
+                        <div style="height:100%;background:var(--amber);border-radius:10px;width:{{ data.percent|default:0 }}%;"></div>
+                    </div>
+                    <span style="font-size:0.78rem;color:var(--text-muted);width:25px">{{ data.count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Write Review -->
+            {% if user.is_authenticated and not user_review %}
+            <div style="background:var(--white);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);margin-top:1.5rem">
+                <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1rem;color:var(--dark)">Write a Review</h3>
+                <form method="post" action="{% url 'add_review' book.pk %}">
+                    {% csrf_token %}
+                    <div style="margin-bottom:1rem">
+                        <label style="display:block;font-size:0.85rem;font-weight:700;color:var(--brown);margin-bottom:0.5rem">Your Rating</label>
+                        <div class="star-input">
+                            {% for i in "54321" %}
+                            <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}" {% if forloop.first %}checked{% endif %}>
+                            <label for="star{{ i }}"><i class="fas fa-star"></i></label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div style="margin-bottom:1rem">
+                        <input type="text" name="title" class="form-control" placeholder="Review title (optional)">
+                    </div>
+                    <div style="margin-bottom:1rem">
+                        <textarea name="comment" class="form-control" rows="4" placeholder="Share your thoughts about this book..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Submit Review</button>
+                </form>
+            </div>
+            {% elif not user.is_authenticated %}
+            <div style="background:var(--cream);border-radius:12px;padding:1.25rem;margin-top:1.5rem;text-align:center;border:1px solid var(--border)">
+                <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:0.75rem">Sign in to write a review</p>
+                <a href="{% url 'user_login' %}?next={{ request.path }}" class="btn btn-primary btn-sm">Sign In</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Reviews List -->
+        <div>
+            <h2 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:1.5rem">Customer Reviews</h2>
+            {% if user_review %}
+            <div style="background:linear-gradient(135deg,rgba(212,168,67,0.1),rgba(212,168,67,0.05));border:1px solid var(--amber);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem">
+                <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:0.5rem">
+                    <div>
+                        <span style="font-weight:700;color:var(--dark)">Your Review</span>
+                        <div style="display:flex;gap:2px;margin-top:4px">{% for i in "12345" %}<i class="{% if forloop.counter <= user_review.rating %}fas{% else %}far{% endif %} fa-star" style="color:var(--amber-light);font-size:0.85rem"></i>{% endfor %}</div>
+                    </div>
+                    <a href="{% url 'delete_review' user_review.pk %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete your review?')"><i class="fas fa-trash"></i></a>
+                </div>
+                {% if user_review.title %}<div style="font-weight:700;margin-bottom:0.4rem">{{ user_review.title }}</div>{% endif %}
+                <p style="color:var(--text-muted);font-size:0.9rem">{{ user_review.comment }}</p>
+            </div>
+            {% endif %}
+
+            {% for review in reviews %}
+            {% if review.user != request.user %}
+            <div style="background:var(--white);border-radius:12px;padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow)">
+                <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:0.75rem">
+                    <div style="display:flex;align-items:center;gap:0.75rem">
+                        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brown),var(--amber));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.9rem">{{ review.user.first_name.0|default:review.user.username.0|upper }}</div>
+                        <div>
+                            <div style="font-weight:700;color:var(--dark);font-size:0.9rem">{{ review.user.first_name|default:review.user.username }}</div>
+                            <div style="color:var(--text-muted);font-size:0.78rem">{{ review.created_at|date:"M d, Y" }}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:2px">{% for i in "12345" %}<i class="{% if forloop.counter <= review.rating %}fas{% else %}far{% endif %} fa-star" style="color:var(--amber-light);font-size:0.82rem"></i>{% endfor %}</div>
+                </div>
+                {% if review.title %}<div style="font-weight:700;margin-bottom:0.4rem;color:var(--dark)">{{ review.title }}</div>{% endif %}
+                <p style="color:var(--text-muted);font-size:0.9rem;line-height:1.6">{{ review.comment }}</p>
+            </div>
+            {% endif %}
+            {% empty %}
+            {% if not user_review %}
+            <div style="text-align:center;padding:3rem;color:var(--text-muted)">
+                <i class="fas fa-comment-alt" style="font-size:2.5rem;opacity:0.3;margin-bottom:1rem;display:block"></i>
+                No reviews yet. Be the first to review this book!
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Related Books -->
+    {% if related_books %}
+    <section style="margin-top:3rem">
+        <div class="section-heading"><h2>You May Also Like</h2></div>
+        <div class="books-grid">
+            {% for book in related_books %}{% include 'store/partials/book_card.html' %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

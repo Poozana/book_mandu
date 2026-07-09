@@ -1,0 +1,70 @@
+{% extends 'store/admin_base.html' %}
+{% block admin_title %}Manage Orders{% endblock %}
+{% block admin_page_heading %}Manage Orders{% endblock %}
+{% block nav_orders %}active{% endblock %}
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <h1 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--dark)">All Orders</h1>
+    <div style="display:flex;gap:0.5rem">
+        <a href="{% url 'admin_orders' %}" class="btn btn-sm {% if not status_filter %}btn-dark{% else %}btn-outline{% endif %}">All</a>
+        <a href="?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-dark{% else %}btn-outline{% endif %}">Pending</a>
+        <a href="?status=processing" class="btn btn-sm {% if status_filter == 'processing' %}btn-dark{% else %}btn-outline{% endif %}">Processing</a>
+        <a href="?status=shipped" class="btn btn-sm {% if status_filter == 'shipped' %}btn-dark{% else %}btn-outline{% endif %}">Shipped</a>
+        <a href="?status=delivered" class="btn btn-sm {% if status_filter == 'delivered' %}btn-dark{% else %}btn-outline{% endif %}">Delivered</a>
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Books</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Update Status</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+        <tr>
+            <td><strong style="color:var(--amber)">#{{ order.id }}</strong></td>
+            <td>
+                <div style="font-weight:700">{{ order.shipping_name }}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted)">{{ order.shipping_email }}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted)">{{ order.shipping_city }}</div>
+            </td>
+            <td>
+                {% for item in order.items.all %}
+                <div style="font-size:0.8rem">{{ item.title|truncatechars:25 }} ×{{ item.quantity }}</div>
+                {% endfor %}
+            </td>
+            <td><strong>${{ order.total_amount }}</strong></td>
+            <td>
+                <span class="badge {% if order.payment_status == 'paid' %}badge-paid{% else %}badge-pending{% endif %}">
+                    {{ order.payment_method|upper }}<br>{{ order.payment_status|title }}
+                </span>
+            </td>
+            <td><span class="badge badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td style="color:var(--text-muted);font-size:0.82rem">{{ order.created_at|date:"M d, Y" }}<br>{{ order.created_at|time:"H:i" }}</td>
+            <td>
+                <form method="post" action="{% url 'admin_update_order' order.id %}">
+                    {% csrf_token %}
+                    <select name="status" onchange="this.form.submit()" class="form-control" style="font-size:0.82rem;padding:0.4rem;width:auto">
+                        {% for val, label in order.STATUS_CHOICES %}
+                        <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;padding:3rem;color:var(--text-muted)">No orders found</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

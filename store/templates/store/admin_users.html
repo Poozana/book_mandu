@@ -1,0 +1,38 @@
+{% extends 'store/admin_base.html' %}
+{% block admin_title %}Manage Users{% endblock %}
+{% block admin_page_heading %}Manage Users{% endblock %}
+{% block nav_users %}active{% endblock %}
+{% block admin_content %}
+<h1 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--dark);margin-bottom:1.5rem">All Customers</h1>
+<div class="card">
+    <table>
+        <thead><tr><th>User</th><th>Email</th><th>Joined</th><th>Orders</th><th>Total Spent</th><th>Last Login</th></tr></thead>
+        <tbody>
+        {% for user in users %}
+        <tr>
+            <td>
+                <div style="display:flex;align-items:center;gap:0.75rem">
+                    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brown),var(--amber));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:0.85rem;flex-shrink:0">{{ user.first_name.0|default:user.username.0|upper }}</div>
+                    <div>
+                        <div style="font-weight:700">{{ user.get_full_name|default:user.username }}</div>
+                        <div style="font-size:0.78rem;color:var(--text-muted)">@{{ user.username }}</div>
+                    </div>
+                </div>
+            </td>
+            <td style="color:var(--text-muted)">{{ user.email }}</td>
+            <td style="color:var(--text-muted);font-size:0.85rem">{{ user.date_joined|date:"M d, Y" }}</td>
+            <td><span style="font-weight:700">{{ user.orders.count }}</span></td>
+            <td>
+                {% with total=user.orders.all %}
+                <strong style="color:var(--brown)">${{ user.orders.all|length }}</strong>
+                {% endwith %}
+            </td>
+            <td style="color:var(--text-muted);font-size:0.85rem">{{ user.last_login|date:"M d, Y"|default:"Never" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;padding:3rem;color:var(--text-muted)">No customers yet</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

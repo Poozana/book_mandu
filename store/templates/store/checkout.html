@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — Bookmandu{% endblock %}
+{% block content %}
+<div class="main-content">
+    <h1 style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--dark);margin-bottom:1.5rem"><i class="fas fa-lock" style="color:var(--amber)"></i> Secure Checkout</h1>
+
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:2rem;align-items:start">
+        <!-- Checkout Form -->
+        <form method="post" id="checkout-form">
+            {% csrf_token %}
+            <!-- Shipping Info -->
+            <div style="background:var(--white);border-radius:16px;padding:2rem;box-shadow:var(--shadow);margin-bottom:1.5rem">
+                <h2 style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:1.5rem;color:var(--dark);display:flex;align-items:center;gap:0.75rem"><span style="background:var(--dark);color:var(--amber);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;font-family:'Lato',sans-serif">1</span> Shipping Information</h2>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="full_name" class="form-control" value="{{ user.get_full_name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address *</label>
+                        <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" name="phone" class="form-control" value="{{ profile.phone }}" placeholder="+977-XXXXXXXXXX" required>
+                    </div>
+                    <div class="form-group">
+                        <label>City *</label>
+                        <input type="text" name="city" class="form-control" value="{{ profile.city }}" placeholder="Kathmandu" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Delivery Address *</label>
+                    <textarea name="address" class="form-control" rows="3" placeholder="Street address, area, landmark..." required>{{ profile.address }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label>Country</label>
+                    <input type="text" name="country" class="form-control" value="Nepal">
+                </div>
+            </div>
+
+            <!-- Payment Method -->
+            <div style="background:var(--white);border-radius:16px;padding:2rem;box-shadow:var(--shadow);margin-bottom:1.5rem">
+                <h2 style="font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:1.5rem;color:var(--dark);display:flex;align-items:center;gap:0.75rem"><span style="background:var(--dark);color:var(--amber);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;font-family:'Lato',sans-serif">2</span> Payment Method</h2>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                    <label style="border:2px solid var(--border);border-radius:12px;padding:1.25rem;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:0.5rem" id="card-option">
+                        <input type="radio" name="payment_method" value="card" checked style="display:none">
+                        <div style="display:flex;align-items:center;gap:0.75rem">
+                            <i class="fas fa-credit-card" style="font-size:1.5rem;color:var(--amber)"></i>
+                            <div>
+                                <div style="font-weight:700;color:var(--dark)">Credit / Debit Card</div>
+                                <div style="font-size:0.78rem;color:var(--text-muted)">Visa, Mastercard, Amex</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:0.4rem">
+                            <img src="https://img.icons8.com/color/32/visa.png" alt="Visa">
+                            <img src="https://img.icons8.com/color/32/mastercard.png" alt="Mastercard">
+                        </div>
+                    </label>
+                    <label style="border:2px solid var(--border);border-radius:12px;padding:1.25rem;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;gap:0.5rem" id="cod-option">
+                        <input type="radio" name="payment_method" value="cod" style="display:none">
+                        <div style="display:flex;align-items:center;gap:0.75rem">
+                            <i class="fas fa-money-bill-wave" style="font-size:1.5rem;color:var(--sage)"></i>
+                            <div>
+                                <div style="font-weight:700;color:var(--dark)">Cash on Delivery</div>
+                                <div style="font-size:0.78rem;color:var(--text-muted)">Pay when you receive</div>
+                            </div>
+                        </div>
+                        <div style="font-size:0.78rem;color:var(--text-muted)">Available in Nepal only</div>
+                    </label>
+                </div>
+
+                <!-- Card Details (Stripe) -->
+                <div id="card-details" style="margin-top:1.5rem">
+                    <div style="background:var(--cream);border-radius:12px;padding:1.25rem;border:1px solid var(--border)">
+                        <div class="form-group">
+                            <label>Card Number</label>
+                            <div class="input-wrap" style="position:relative">
+                                <i class="fas fa-credit-card" style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#b09070;z-index:1"></i>
+                                <input type="text" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" id="card-number">
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                            <div class="form-group">
+                                <label>Expiry Date</label>
+                                <input type="text" class="form-control" placeholder="MM / YY" maxlength="7" id="card-expiry">
+                            </div>
+                            <div class="form-group">
+                                <label>CVV</label>
+                                <input type="text" class="form-control" placeholder="•••" maxlength="4" id="card-cvv">
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--sage)">
+                            <i class="fas fa-lock"></i> Your payment info is encrypted and secure (Stripe)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;font-size:1.05rem;padding:1rem">
+                <i class="fas fa-lock"></i> Place Order — Rs{{ cart.total }}
+            </button>
+        </form>
+
+        <!-- Order Summary -->
+        <div style="background:var(--white);border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);position:sticky;top:90px">
+            <h3 style="font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:1.25rem;color:var(--dark)">Order Summary</h3>
+            {% for item in cart.items.all %}
+            <div style="display:flex;gap:0.75rem;margin-bottom:0.75rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border)">
+                <div style="width:40px;height:52px;border-radius:6px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--brown),var(--amber))">
+                    {% if item.book.cover_image %}<img src="{{ item.book.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">{% else %}<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem"><i class="fas fa-book"></i></div>{% endif %}
+                </div>
+                <div style="flex:1;min-width:0">
+                    <div style="font-size:0.85rem;font-weight:700;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ item.book.title }}</div>
+                    <div style="font-size:0.78rem;color:var(--text-muted)">Qty: {{ item.quantity }}</div>
+                </div>
+                <div style="font-weight:700;color:var(--brown);font-size:0.9rem">Rs{{ item.subtotal }}</div>
+            </div>
+            {% endfor %}
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem;color:var(--text-muted);margin-bottom:0.4rem"><span>Subtotal</span><span>Rs{{ cart.total }}</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.9rem;color:var(--sage);margin-bottom:0.75rem"><span>Shipping</span><span>Free</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:1.15rem;font-weight:900;color:var(--dark);border-top:1px solid var(--border);padding-top:0.75rem">
+                <span>Total</span><span style="color:var(--brown)">Rs{{ cart.total }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Payment toggle
+const cardOpt = document.getElementById('card-option');
+const codOpt = document.getElementById('cod-option');
+const cardDetails = document.getElementById('card-details');
+
+function updatePayment() {
+    const cardChecked = document.querySelector('input[name="payment_method"][value="card"]').checked;
+    cardOpt.style.borderColor = cardChecked ? 'var(--amber)' : 'var(--border)';
+    codOpt.style.borderColor = !cardChecked ? 'var(--sage)' : 'var(--border)';
+    cardDetails.style.display = cardChecked ? 'block' : 'none';
+}
+document.querySelectorAll('input[name="payment_method"]').forEach(r => r.addEventListener('change', updatePayment));
+document.querySelectorAll('label[id$="-option"]').forEach(l => l.addEventListener('click', function() {
+    this.querySelector('input').checked = true; updatePayment();
+}));
+updatePayment();
+
+// Card number formatting
+document.getElementById('card-number').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g,'').substring(0,16);
+    this.value = v.replace(/(\d{4})(?=\d)/g,'$1 ');
+});
+document.getElementById('card-expiry').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g,'').substring(0,4);
+    if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2);
+    this.value = v;
+});
+</script>
+{% endblock %}

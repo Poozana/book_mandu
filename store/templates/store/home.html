@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Bookmandu — Discover Your Next Great Read{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section style="background: linear-gradient(135deg, var(--dark) 0%, #3d2010 60%, var(--brown) 100%); padding: 5rem 2rem; text-align: center; position: relative; overflow: hidden;">
+    <div style="position:absolute;inset:0;background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22150%22 cy=%2250%22 r=%2280%22 fill=%22rgba(212,168,67,0.05)%22/%3E%3Ccircle cx=%2230%22 cy=%22160%22 r=%2260%22 fill=%22rgba(212,168,67,0.04)%22/%3E%3C/svg%3E');background-repeat:no-repeat;background-size:cover;"></div>
+    <div style="max-width:700px;margin:0 auto;position:relative">
+        <p style="color:var(--amber);font-size:0.85rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:1rem">Welcome to PageTurn</p>
+        <h1 style="font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;color:var(--cream);line-height:1.15;margin-bottom:1.5rem">Every Book Is a<br><span style="color:var(--amber)">New Adventure</span></h1>
+        <p style="color:rgba(255,255,255,0.75);font-size:1.1rem;margin-bottom:2.5rem;line-height:1.7">Discover thousands of titles across every genre. Expert recommendations, great prices, delivered to your door.</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+            <a href="{% url 'book_list' %}" class="btn btn-primary" style="font-size:1rem;padding:0.9rem 2.5rem">Browse Books <i class="fas fa-arrow-right"></i></a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-outline" style="border-color:rgba(255,255,255,0.4);color:var(--cream);font-size:1rem;padding:0.9rem 2.5rem">Create Account</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+{% if categories %}
+<div class="main-content">
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:2rem;padding:1.5rem 0;border-bottom:1px solid var(--border)">
+        <a href="{% url 'book_list' %}" class="btn btn-dark btn-sm">All Books</a>
+        {% for cat in categories %}
+        <a href="{% url 'book_list' %}?category={{ cat.slug }}" class="btn btn-outline btn-sm">{{ cat.name }} <span style="opacity:0.6">({{ cat.book_count }})</span></a>
+        {% endfor %}
+    </div>
+
+    <!-- Recommendations (logged in) -->
+    {% if recommendations %}
+    <section style="margin-bottom:3rem">
+        <div class="section-heading">
+            <h2>✨ Recommended for You</h2>
+            <span class="subtitle">Based on your reading history</span>
+        </div>
+        <div class="books-grid">
+            {% for book in recommendations %}{% include 'store/partials/book_card.html' %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Featured -->
+    {% if featured_books %}
+    <section style="margin-bottom:3rem">
+        <div class="section-heading">
+            <h2>⭐ Featured Books</h2>
+            <a href="{% url 'book_list' %}">View All →</a>
+        </div>
+        <div class="books-grid">
+            {% for book in featured_books %}{% include 'store/partials/book_card.html' %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Two Column: Trending + Top Rated -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-bottom:3rem">
+        <section>
+            <div class="section-heading"><h2>🔥 Trending Now</h2></div>
+            <div style="display:flex;flex-direction:column;gap:0.75rem">
+                {% for book in trending %}
+                <a href="{% url 'book_detail' book.pk %}" style="display:flex;align-items:center;gap:1rem;background:var(--white);padding:0.75rem;border-radius:12px;box-shadow:var(--shadow);transition:transform 0.2s" onmouseover="this.style.transform='translateX(4px)'" onmouseout="this.style.transform=''">
+                    <span style="font-size:1.3rem;font-weight:900;color:var(--border);width:24px;flex-shrink:0">{{ forloop.counter }}</span>
+                    <div style="width:45px;height:60px;border-radius:6px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--brown),var(--amber))">
+                        {% if book.cover_image %}<img src="{{ book.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">{% else %}<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:white;font-size:0.8rem"><i class="fas fa-book"></i></div>{% endif %}
+                    </div>
+                    <div style="flex:1;min-width:0">
+                        <div style="font-weight:700;font-size:0.88rem;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ book.title }}</div>
+                        <div style="font-size:0.78rem;color:var(--text-muted)">{{ book.author }}</div>
+                        <div style="font-size:0.85rem;font-weight:900;color:var(--brown)">${{ book.price }}</div>
+                    </div>
+                    <span style="font-size:0.72rem;background:var(--cream);color:var(--text-muted);padding:2px 8px;border-radius:10px;white-space:nowrap">{{ book.sales_count }} sold</span>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section>
+            <div class="section-heading"><h2>🏆 Top Rated</h2></div>
+            <div style="display:flex;flex-direction:column;gap:0.75rem">
+                {% for book in top_rated %}
+                <a href="{% url 'book_detail' book.pk %}" style="display:flex;align-items:center;gap:1rem;background:var(--white);padding:0.75rem;border-radius:12px;box-shadow:var(--shadow);transition:transform 0.2s" onmouseover="this.style.transform='translateX(4px)'" onmouseout="this.style.transform=''">
+                    <span style="font-size:1.3rem;font-weight:900;color:var(--border);width:24px;flex-shrink:0">{{ forloop.counter }}</span>
+                    <div style="width:45px;height:60px;border-radius:6px;overflow:hidden;flex-shrink:0;background:linear-gradient(135deg,var(--brown),var(--amber))">
+                        {% if book.cover_image %}<img src="{{ book.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">{% else %}<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:white;font-size:0.8rem"><i class="fas fa-book"></i></div>{% endif %}
+                    </div>
+                    <div style="flex:1;min-width:0">
+                        <div style="font-weight:700;font-size:0.88rem;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ book.title }}</div>
+                        <div style="font-size:0.78rem;color:var(--text-muted)">{{ book.author }}</div>
+                        <div style="display:flex;align-items:center;gap:2px">
+                            {% with avg=book.avg_rating|floatformat:1 %}
+                            <i class="fas fa-star" style="color:var(--amber-light);font-size:0.75rem"></i>
+                            <span style="font-size:0.8rem;font-weight:700;color:var(--brown)">{{ avg }}</span>
+                            {% endwith %}
+                        </div>
+                    </div>
+                    <span style="font-size:0.85rem;font-weight:900;color:var(--brown)">${{ book.price }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <!-- New Arrivals -->
+    {% if new_arrivals %}
+    <section style="margin-bottom:3rem">
+        <div class="section-heading">
+            <h2>🆕 New Arrivals</h2>
+            <a href="{% url 'book_list' %}?sort=newest">See all →</a>
+        </div>
+        <div class="books-grid">
+            {% for book in new_arrivals %}{% include 'store/partials/book_card.html' %}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- CTA Banner -->
+    {% if not user.is_authenticated %}
+    <div style="background:linear-gradient(135deg,var(--brown),var(--dark));border-radius:20px;padding:3rem;text-align:center;margin-bottom:3rem">
+        <h2 style="font-family:'Playfair Display',serif;color:var(--cream);font-size:2rem;margin-bottom:1rem">Join Bookmandu Today</h2>
+        <p style="color:rgba(255,255,255,0.75);margin-bottom:2rem">Get personalized recommendations, track your orders, and save your wishlist.</p>
+        <a href="{% url 'register' %}" class="btn btn-primary">Create Free Account</a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

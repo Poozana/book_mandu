@@ -1,0 +1,97 @@
+{% extends 'store/admin_base.html' %}
+{% block admin_title %}Edit Book{% endblock %}
+{% block admin_page_heading %}Edit Book{% endblock %}
+{% block nav_books %}active{% endblock %}
+{% block admin_content %}
+<div style="max-width:800px">
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+        <a href="{% url 'admin_books' %}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+        <h1 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--dark)">Edit Book</h1>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Book Title *</label>
+                        <input type="text" name="title" class="form-control" value="{{ book.title }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Author *</label>
+                        <input type="text" name="author" class="form-control" value="{{ book.author }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>ISBN *</label>
+                        <input type="text" name="isbn" class="form-control" value="{{ book.isbn }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select name="category" class="form-control">
+                            <option value="">— Select Category —</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if book.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price ($) *</label>
+                        <input type="number" name="price" class="form-control" step="0.01" min="0" value="{{ book.price }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Quantity *</label>
+                        <input type="number" name="stock" class="form-control" min="0" value="{{ book.stock }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Pages</label>
+                        <input type="number" name="pages" class="form-control" value="{{ book.pages }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Language</label>
+                        <select name="language" class="form-control">
+                            {% for lang in "English,Nepali,Hindi,Spanish,French,German"|split:"," %}
+                            <option {% if book.language == lang %}selected{% endif %}>{{ lang }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea name="description" class="form-control" rows="5" required>{{ book.description }}</textarea>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Cover Image</label>
+                        {% if book.cover_image %}
+                        <div style="margin-bottom:0.75rem">
+                            <img src="{{ book.cover_image.url }}" style="width:80px;height:107px;object-fit:cover;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.15)">
+                            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.3rem">Current cover</div>
+                        </div>
+                        {% endif %}
+                        <input type="file" name="cover_image" class="form-control" accept="image/*">
+                        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:0.4rem">Upload new image to replace current</div>
+                    </div>
+                    <div class="form-group" style="display:flex;align-items:center;gap:1rem;padding-top:1rem">
+                        <label style="display:flex;align-items:center;gap:0.75rem;cursor:pointer;margin-bottom:0">
+                            <input type="checkbox" name="is_featured" {% if book.is_featured %}checked{% endif %} style="width:20px;height:20px;accent-color:var(--amber)">
+                            <div>
+                                <div style="font-weight:700;color:var(--dark)">Featured Book</div>
+                                <div style="font-size:0.78rem;color:var(--text-muted)">Show on homepage featured section</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:1rem;margin-top:1rem">
+                    <button type="submit" class="btn btn-primary" style="font-size:1rem;padding:0.8rem 2rem"><i class="fas fa-save"></i> Update Book</button>
+                    <a href="{% url 'admin_books' %}" class="btn btn-outline">Cancel</a>
+                    <a href="{% url 'admin_delete_book' book.pk %}" class="btn btn-danger" style="margin-left:auto" onclick="return confirm('Delete this book permanently?')"><i class="fas fa-trash"></i> Delete Book</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

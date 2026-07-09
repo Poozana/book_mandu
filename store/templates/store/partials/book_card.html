@@ -1,0 +1,48 @@
+{% load static %}
+<div class="book-card">
+    <a href="{% url 'book_detail' book.pk %}">
+        <div class="book-cover">
+            {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+            {% else %}
+                {% with hue1=book.pk|add:"140" hue2=book.pk|add:"40" %}
+                <div class="book-cover-placeholder" style="background: linear-gradient(135deg, hsl({{ hue1 }}, 40%, 30%), hsl({{ hue2 }}, 60%, 50%));">
+                    <div class="book-icon"><i class="fas fa-book-open"></i></div>
+                    <div class="book-title-ph">{{ book.title }}</div>
+                    <div class="book-author-ph">{{ book.author }}</div>
+                </div>
+                {% endwith %}
+            {% endif %}
+            {% if book.is_featured %}<span class="badge-featured">Featured</span>{% endif %}
+            {% if not book.is_in_stock %}<span class="badge-oos">Out of Stock</span>{% endif %}
+        </div>
+    </a>
+    <div class="book-info">
+        {% if book.category %}<div class="book-category">{{ book.category.name }}</div>{% endif %}
+        <a href="{% url 'book_detail' book.pk %}">
+            <div class="book-title">{{ book.title }}</div>
+        </a>
+        <div class="book-author">by {{ book.author }}</div>
+        <div class="stars">
+            {% with avg=book.average_rating %}
+            {% for i in "12345" %}
+                {% if forloop.counter <= avg %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star empty"></i>{% endif %}
+            {% endfor %}
+            <span class="rating-num">({{ book.review_count }})</span>
+            {% endwith %}
+        </div>
+        <div class="book-price">Rs{{ book.price }}</div>
+    </div>
+    <div class="book-actions">
+        {% if book.is_in_stock %}
+        <a href="{% url 'add_to_cart' book.pk %}" class="btn btn-primary btn-sm"><i class="fas fa-cart-plus"></i> Add to Cart</a>
+        {% else %}
+        <span class="btn btn-sm" style="background:var(--border);color:var(--text-muted);flex:1;justify-content:center;cursor:not-allowed">Out of Stock</span>
+        {% endif %}
+        {% if user.is_authenticated %}
+        <a href="{% url 'toggle_wishlist' book.pk %}" class="wishlist-btn {% if book in user.profile.wishlist.all %}active{% endif %}" title="Add to Wishlist">
+            <i class="{% if book in user.profile.wishlist.all %}fas{% else %}far{% endif %} fa-heart"></i>
+        </a>
+        {% endif %}
+    </div>
+</div>

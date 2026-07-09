@@ -1,0 +1,74 @@
+{% extends 'store/admin_base.html' %}
+{% block admin_title %}Manage Books{% endblock %}
+{% block admin_page_heading %}Manage Books{% endblock %}
+{% block admin_content %}
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+    <h1 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:var(--dark)">All Books</h1>
+    <a href="{% url 'admin_add_book' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add New Book</a>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Cover</th>
+                <th>Title & Author</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Sales</th>
+                <th>Rating</th>
+                <th>Featured</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for book in books %}
+        <tr>
+            <td>
+                <div style="width:40px;height:52px;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,var(--brown),var(--amber))">
+                    {% if book.cover_image %}<img src="{{ book.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">
+                    {% else %}<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:white;font-size:0.7rem"><i class="fas fa-book"></i></div>{% endif %}
+                </div>
+            </td>
+            <td>
+                <div style="font-weight:700;font-size:0.9rem">{{ book.title|truncatechars:35 }}</div>
+                <div style="color:var(--text-muted);font-size:0.8rem">{{ book.author }}</div>
+            </td>
+            <td><span style="font-size:0.82rem;color:var(--amber);font-weight:700">{{ book.category.name|default:"—" }}</span></td>
+            <td><strong>Rs{{ book.price }}</strong></td>
+            <td>
+                <span class="badge {% if book.stock == 0 %}badge-cancelled{% elif book.stock < 10 %}badge-warning{% else %}badge-paid{% endif %}">
+                    {{ book.stock }}
+                </span>
+            </td>
+            <td>{{ book.sales_count }}</td>
+            <td>
+                <div style="display:flex;align-items:center;gap:3px">
+                    <i class="fas fa-star" style="color:var(--amber-light);font-size:0.8rem"></i>
+                    <span style="font-size:0.85rem;font-weight:700">{{ book.average_rating }}</span>
+                    <span style="font-size:0.75rem;color:var(--text-muted)">({{ book.review_count }})</span>
+                </div>
+            </td>
+            <td>
+                {% if book.is_featured %}
+                <span class="badge badge-paid"><i class="fas fa-star"></i> Yes</span>
+                {% else %}
+                <span class="badge" style="background:var(--border);color:var(--text-muted)">No</span>
+                {% endif %}
+            </td>
+            <td>
+                <div style="display:flex;gap:0.4rem">
+                    <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm" style="background:var(--cream);color:var(--dark)" target="_blank"><i class="fas fa-eye"></i></a>
+                    <a href="{% url 'admin_edit_book' book.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'admin_delete_book' book.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('Delete {{ book.title }}? This cannot be undone.')"><i class="fas fa-trash"></i></a>
+                </div>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" style="text-align:center;padding:3rem;color:var(--text-muted)">No books found. <a href="{% url 'admin_add_book' %}" style="color:var(--amber)">Add your first book →</a></td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

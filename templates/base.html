@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bookmandu{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --cream: #faf7f2;
+            --dark: #1a1208;
+            --brown: #5c3d2e;
+            --amber: #d4a843;
+            --amber-light: #f0c96b;
+            --rust: #c0392b;
+            --sage: #6b8f71;
+            --text: #2d2013;
+            --text-muted: #7a6652;
+            --border: #e8ddd0;
+            --white: #ffffff;
+            --shadow: 0 4px 20px rgba(92,61,46,0.12);
+            --shadow-lg: 0 8px 40px rgba(92,61,46,0.18);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+        a { text-decoration: none; color: inherit; }
+
+        /* ── Navbar ── */
+        .navbar {
+            background: var(--dark);
+            padding: 0 2rem;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+        }
+        .nav-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 2rem; height: 70px; }
+        .nav-brand { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; color: var(--amber); letter-spacing: -0.5px; }
+        .nav-brand span { color: var(--cream); }
+        .nav-search { flex: 1; max-width: 500px; position: relative; }
+        .nav-search input {
+            width: 100%; padding: 0.6rem 1rem 0.6rem 2.8rem;
+            border-radius: 25px; border: none; background: rgba(255,255,255,0.1);
+            color: var(--cream); font-size: 0.9rem; outline: none;
+            transition: background 0.2s;
+        }
+        .nav-search input::placeholder { color: rgba(255,255,255,0.5); }
+        .nav-search input:focus { background: rgba(255,255,255,0.15); }
+        .nav-search .search-icon { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.5); }
+        .search-dropdown {
+            position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+            background: var(--white); border-radius: 12px; overflow: hidden;
+            box-shadow: var(--shadow-lg); display: none; z-index: 999;
+        }
+        .search-dropdown.active { display: block; }
+        .search-item { padding: 0.75rem 1rem; display: flex; gap: 0.8rem; align-items: center; cursor: pointer; transition: background 0.15s; }
+        .search-item:hover { background: var(--cream); }
+        .search-item-info { font-size: 0.85rem; }
+        .search-item-title { font-weight: 700; color: var(--dark); }
+        .search-item-author { color: var(--text-muted); font-size: 0.8rem; }
+        .search-item-price { margin-left: auto; color: var(--amber); font-weight: 700; }
+
+        .nav-links { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; }
+        .nav-link {
+            color: rgba(255,255,255,0.8); padding: 0.5rem 0.75rem; border-radius: 8px;
+            font-size: 0.9rem; transition: all 0.2s; display: flex; align-items: center; gap: 0.4rem;
+        }
+        .nav-link:hover { color: var(--amber); background: rgba(255,255,255,0.05); }
+        .nav-link.active { color: var(--amber); }
+        .cart-badge {
+            background: var(--rust); color: white; border-radius: 50%;
+            width: 18px; height: 18px; font-size: 0.7rem; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .nav-user { position: relative; }
+        .nav-user-btn {
+            background: rgba(212,168,67,0.15); border: 1px solid var(--amber);
+            color: var(--amber); padding: 0.5rem 1rem; border-radius: 20px;
+            cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .user-dropdown {
+            position: absolute; right: 0; top: calc(100% + 8px);
+            background: var(--white); border-radius: 12px; min-width: 200px;
+            box-shadow: var(--shadow-lg); overflow: hidden; display: none; z-index: 999;
+        }
+        .nav-user:hover .user-dropdown { display: block; }
+        .user-dropdown a { display: flex; align-items: center; gap: 0.7rem; padding: 0.75rem 1rem; color: var(--text); font-size: 0.9rem; transition: background 0.15s; }
+        .user-dropdown a:hover { background: var(--cream); }
+        .user-dropdown .divider { border-top: 1px solid var(--border); margin: 0.25rem 0; }
+
+        /* ── Messages ── */
+        .messages { max-width: 1400px; margin: 1rem auto; padding: 0 2rem; }
+        .alert { padding: 0.8rem 1.2rem; border-radius: 8px; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.8rem; font-size: 0.9rem; }
+        .alert-success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+        .alert-error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+        .alert-warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+        .alert-info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
+
+        /* ── Main Content ── */
+        .main-content { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+        /* ── Footer ── */
+        footer {
+            background: var(--dark); color: rgba(255,255,255,0.7);
+            margin-top: 4rem; padding: 3rem 2rem 1.5rem;
+        }
+        .footer-inner { max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; }
+        .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--amber); margin-bottom: 1rem; }
+        .footer-desc { font-size: 0.9rem; line-height: 1.7; opacity: 0.8; }
+        .footer-col h4 { color: var(--amber); margin-bottom: 1rem; font-size: 0.95rem; letter-spacing: 0.5px; text-transform: uppercase; }
+        .footer-col a { display: block; color: rgba(255,255,255,0.7); font-size: 0.9rem; margin-bottom: 0.5rem; transition: color 0.2s; }
+        .footer-col a:hover { color: var(--amber); }
+        .footer-bottom { max-width: 1400px; margin: 2rem auto 0; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); text-align: center; font-size: 0.85rem; opacity: 0.6; }
+
+        /* ── Buttons ── */
+        .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.5rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; border: none; text-decoration: none; }
+        .btn-primary { background: var(--amber); color: var(--dark); }
+        .btn-primary:hover { background: var(--amber-light); transform: translateY(-1px); box-shadow: var(--shadow); }
+        .btn-dark { background: var(--dark); color: var(--cream); }
+        .btn-dark:hover { background: var(--brown); }
+        .btn-outline { background: transparent; border: 2px solid var(--brown); color: var(--brown); }
+        .btn-outline:hover { background: var(--brown); color: var(--cream); }
+        .btn-danger { background: var(--rust); color: white; }
+        .btn-danger:hover { background: #a93226; }
+        .btn-sm { padding: 0.45rem 1rem; font-size: 0.82rem; }
+
+        /* ── Book Card ── */
+        .book-card {
+            background: var(--white); border-radius: 16px; overflow: hidden;
+            box-shadow: var(--shadow); transition: all 0.3s; position: relative;
+        }
+        .book-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+        .book-cover { aspect-ratio: 3/4; overflow: hidden; background: linear-gradient(135deg, var(--brown) 0%, var(--amber) 100%); position: relative; }
+        .book-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+        .book-card:hover .book-cover img { transform: scale(1.05); }
+        .book-cover-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: rgba(255,255,255,0.9); padding: 1rem; text-align: center; }
+        .book-cover-placeholder .book-icon { font-size: 3rem; margin-bottom: 0.75rem; opacity: 0.8; }
+        .book-cover-placeholder .book-title-ph { font-family: 'Playfair Display', serif; font-size: 0.9rem; font-weight: 700; line-height: 1.3; }
+        .book-cover-placeholder .book-author-ph { font-size: 0.75rem; opacity: 0.8; margin-top: 0.3rem; }
+        .badge-featured { position: absolute; top: 10px; left: 10px; background: var(--amber); color: var(--dark); font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+        .badge-oos { position: absolute; top: 10px; right: 10px; background: var(--rust); color: white; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; }
+        .book-info { padding: 1rem; }
+        .book-category { font-size: 0.72rem; color: var(--amber); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem; }
+        .book-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 0.2rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .book-author { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .stars { display: flex; align-items: center; gap: 2px; margin-bottom: 0.5rem; }
+        .stars i { color: #f0c96b; font-size: 0.75rem; }
+        .stars i.empty { color: var(--border); }
+        .stars .rating-num { font-size: 0.78rem; color: var(--text-muted); margin-left: 4px; }
+        .book-price { font-size: 1.1rem; font-weight: 900; color: var(--brown); }
+        .book-actions { padding: 0.75rem 1rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem; }
+        .book-actions .btn { flex: 1; justify-content: center; }
+        .wishlist-btn { background: none; border: 1px solid var(--border); color: var(--text-muted); border-radius: 8px; padding: 0.5rem; cursor: pointer; transition: all 0.2s; }
+        .wishlist-btn:hover, .wishlist-btn.active { color: var(--rust); border-color: var(--rust); }
+
+        /* ── Section Heading ── */
+        .section-heading { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem; }
+        .section-heading h2 { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 900; color: var(--dark); }
+        .section-heading .subtitle { color: var(--text-muted); font-size: 0.9rem; }
+        .section-heading a { margin-left: auto; font-size: 0.85rem; color: var(--amber); font-weight: 700; }
+
+        /* ── Grid Layouts ── */
+        .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; }
+        .books-grid-lg { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
+
+        /* ── Breadcrumb ── */
+        .breadcrumb { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .breadcrumb a { color: var(--amber); }
+
+        /* ── Form Styles ── */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-weight: 700; font-size: 0.88rem; color: var(--brown); margin-bottom: 0.4rem; }
+        .form-control {
+            width: 100%; padding: 0.75rem 1rem; border: 2px solid var(--border);
+            border-radius: 10px; font-size: 0.9rem; color: var(--text);
+            background: var(--white); transition: border-color 0.2s; outline: none;
+            font-family: 'Lato', sans-serif;
+        }
+        .form-control:focus { border-color: var(--amber); }
+        textarea.form-control { resize: vertical; min-height: 100px; }
+        select.form-control { cursor: pointer; }
+
+        /* ── Table ── */
+        .table-wrapper { overflow-x: auto; border-radius: 12px; box-shadow: var(--shadow); }
+        table { width: 100%; border-collapse: collapse; background: var(--white); }
+        th { background: var(--dark); color: var(--amber); padding: 1rem; text-align: left; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: var(--cream); }
+
+        /* ── Status Badges ── */
+        .status-badge { padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-processing { background: #d1ecf1; color: #0c5460; }
+        .status-shipped { background: #d4edda; color: #155724; }
+        .status-delivered { background: #c3e6cb; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        .status-paid { background: #d4edda; color: #155724; }
+
+        /* ── Star Rating Input ── */
+        .star-input { display: flex; flex-direction: row-reverse; gap: 4px; }
+        .star-input input { display: none; }
+        .star-input label { font-size: 1.5rem; cursor: pointer; color: var(--border); transition: color 0.15s; }
+        .star-input input:checked ~ label,
+        .star-input label:hover,
+        .star-input label:hover ~ label { color: var(--amber-light); }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .nav-search { max-width: 200px; }
+            .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
+            .books-grid { grid-template-columns: repeat(2, 1fr); }
+            .main-content { padding: 1rem; }
+        }
+        @media (max-width: 480px) {
+            .footer-inner { grid-template-columns: 1fr; }
+            .books-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-inner">
+        <a href="{% url 'home' %}" class="nav-brand">Book<span>mandu</span></a>
+
+        <div class="nav-search">
+            <i class="fas fa-search search-icon"></i>
+            <form action="{% url 'search' %}" method="get" id="search-form">
+                <input type="text" name="q" id="search-input" placeholder="Search books, authors..." autocomplete="off" value="{{ request.GET.q }}">
+            </form>
+            <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+
+        <div class="nav-links">
+            <a href="{% url 'book_list' %}" class="nav-link"><i class="fas fa-book"></i> Books</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'cart' %}" class="nav-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    {% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+                </a>
+                <a href="{% url 'wishlist' %}" class="nav-link"><i class="fas fa-heart"></i></a>
+
+                <div class="nav-user">
+                    <div class="nav-user-btn">
+                        <i class="fas fa-user-circle"></i>
+                        {{ user.first_name|default:user.username }}
+                        <i class="fas fa-chevron-down" style="font-size:0.7rem"></i>
+                    </div>
+                    <div class="user-dropdown">
+                        <a href="{% url 'profile' %}"><i class="fas fa-user"></i> My Profile</a>
+                        <a href="{% url 'order_history' %}"><i class="fas fa-box"></i> My Orders</a>
+                        <a href="{% url 'wishlist' %}"><i class="fas fa-heart"></i> Wishlist</a>
+                        {% if user.is_staff %}
+                        <div class="divider"></div>
+                        <a href="{% url 'admin_dashboard' %}" style="color:var(--amber)"><i class="fas fa-tachometer-alt"></i> Admin Panel</a>
+                        {% endif %}
+                        <div class="divider"></div>
+                        <a href="{% url 'user_logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{% url 'user_login' %}" class="btn btn-outline btn-sm">Login</a>
+                <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Sign Up</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="messages">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }}">
+        <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer>
+    <div class="footer-inner">
+        <div>
+            <div class="footer-brand">Bookmandu</div>
+            <p class="footer-desc">Your premier destination for books. Discover, explore, and lose yourself in the world of literature.</p>
+        </div>
+        <div class="footer-col">
+            <h4>Browse</h4>
+            <a href="{% url 'book_list' %}">All Books</a>
+            <a href="{% url 'book_list' %}?sort=bestseller">Bestsellers</a>
+            <a href="{% url 'book_list' %}?sort=newest">New Arrivals</a>
+            <a href="{% url 'book_list' %}?sort=rating">Top Rated</a>
+        </div>
+        <div class="footer-col">
+            <h4>Account</h4>
+            <a href="{% url 'profile' %}">My Profile</a>
+            <a href="{% url 'order_history' %}">My Orders</a>
+            <a href="{% url 'wishlist' %}">Wishlist</a>
+            <a href="{% url 'cart' %}">Shopping Cart</a>
+        </div>
+        <div class="footer-col">
+            <h4>Info</h4>
+            <a href="#">About Us</a>
+            <a href="#">Shipping Policy</a>
+            <a href="#">Return Policy</a>
+            <a href="#">Privacy Policy</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 Bookmandu. Built with Django. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+// Live search
+const input = document.getElementById('search-input');
+const dropdown = document.getElementById('search-dropdown');
+let timer;
+
+input && input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 2) { dropdown.classList.remove('active'); return; }
+    timer = setTimeout(async () => {
+        const res = await fetch(`/search/suggestions/?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (!data.suggestions.length) { dropdown.classList.remove('active'); return; }
+        dropdown.innerHTML = data.suggestions.map(b => `
+            <div class="search-item" onclick="location.href='/books/${b.id}/'">
+                <i class="fas fa-book" style="color:var(--amber)"></i>
+                <div class="search-item-info">
+                    <div class="search-item-title">${b.title}</div>
+                    <div class="search-item-author">${b.author}</div>
+                </div>
+                <span class="search-item-price">$${b.price}</span>
+            </div>`).join('');
+        dropdown.classList.add('active');
+    }, 300);
+});
+
+document.addEventListener('click', e => {
+    if (!e.target.closest('.nav-search')) dropdown.classList.remove('active');
+});
+
+// Auto-dismiss messages
+setTimeout(() => {
+    document.querySelectorAll('.alert').forEach(el => el.style.opacity = '0');
+}, 4000);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
