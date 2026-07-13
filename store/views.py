@@ -577,28 +577,37 @@ def admin_users(request):
 @login_required
 @user_passes_test(is_admin, login_url='/admin-login/')
 def admin_predictions(request):
-    """Predict fast-selling books based on sales velocity"""
-    # Books with highest recent sales
     thirty_days_ago = timezone.now() - timedelta(days=30)
-    recent_sold = OrderItem.objects.filter(
-        order__created_at__gte=thirty_days_ago
-    ).values('book__id', 'book__title', 'book__author').annotate(
-        recent_qty=Sum('quantity')
-    ).order_by('-recent_qty')[:15]
 
-    # Overall bestsellers
+    # Recent sales
+    recent_sold = (
+        OrderItem.objects
+        .filter(
+            order__created_at__gte=thirty_days_ago,
+            book__isnull=False
+        )
+        .values('book__id', 'book__title', 'book__author')
+        .annotate(recent_qty=Sum('quantity'))
+        .order_by('-recent_qty')[:15]
+    )
+
+    # Bestsellers
     bestsellers = Book.objects.order_by('-sales_count')[:10]
 
-    # Books with increasing views (potential future sellers)
-    trending_viewed = BookView.objects.filter(
-        viewed_at__gte=thirty_days_ago
-    ).values('book__id', 'book__title').annotate(
-        view_count=Count('id')
-    ).order_by('-view_count')[:10]
+    # Trending views
+    trending_viewed = (
+        BookView.objects
+        .filter(
+            viewed_at__gte=thirty_days_ago,
+            book__isnull=False
+        )
+        .values('book__id', 'book__title')
+        .annotate(view_count=Count('id'))
+        .order_by('-view_count')[:10]
+    )
 
-    context = {
+    return render(request, 'store/admin_predictions.html', {
         'recent_sold': recent_sold,
         'bestsellers': bestsellers,
         'trending_viewed': trending_viewed,
-    }
-    return render(request, 'store/admin_predictions.html', context)
+    })

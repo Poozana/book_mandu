@@ -28,15 +28,18 @@
                     </div>
                     <div class="form-group">
                         <label>Category</label>
-                        <select name="category" class="form-control">
-                            <option value="">— Select Category —</option>
-                            {% for cat in categories %}
-                            <option value="{{ cat.id }}" {% if book.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
-                            {% endfor %}
-                        </select>
+                       <select name="category" class="form-control">
+    <option value="">— Select Category —</option>
+    <option value="1">Horror</option>
+    <option value="2">Rom-Com</option>
+    <option value="3">Mystery</option>
+    <option value="4">Sci-Fi</option>
+    <option value="5">Philosophy</option>
+</select>
+</select>
                     </div>
                     <div class="form-group">
-                        <label>Price ($) *</label>
+                        <label>Price (Rs) *</label>
                         <input type="number" name="price" class="form-control" step="0.01" min="0" value="{{ book.price }}" required>
                     </div>
                     <div class="form-group">
@@ -50,10 +53,10 @@
                     <div class="form-group">
                         <label>Language</label>
                         <select name="language" class="form-control">
-                            {% for lang in "English,Nepali,Hindi,Spanish,French,German"|split:"," %}
-                            <option {% if book.language == lang %}selected{% endif %}>{{ lang }}</option>
-                            {% endfor %}
-                        </select>
+    {% for lang in languages %}
+        <option {% if book.language == lang %}selected{% endif %}>{{ lang }}</option>
+    {% endfor %}
+</select>
                     </div>
                 </div>
 

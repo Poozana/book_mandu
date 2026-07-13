@@ -68,7 +68,7 @@
                     <div style="flex:1;min-width:0">
                         <div style="font-weight:700;font-size:0.88rem;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ book.title }}</div>
                         <div style="font-size:0.78rem;color:var(--text-muted)">{{ book.author }}</div>
-                        <div style="font-size:0.85rem;font-weight:900;color:var(--brown)">${{ book.price }}</div>
+                        <div style="font-size:0.85rem;font-weight:900;color:var(--brown)">Rs{{ book.price }}</div>
                     </div>
                     <span style="font-size:0.72rem;background:var(--cream);color:var(--text-muted);padding:2px 8px;border-radius:10px;white-space:nowrap">{{ book.sales_count }} sold</span>
                 </a>
@@ -95,7 +95,7 @@
                             {% endwith %}
                         </div>
                     </div>
-                    <span style="font-size:0.85rem;font-weight:900;color:var(--brown)">${{ book.price }}</span>
+                    <span style="font-size:0.85rem;font-weight:900;color:var(--brown)">Rs{{ book.price }}</span>
                 </a>
                 {% endfor %}
             </div>

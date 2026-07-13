@@ -28,15 +28,17 @@
                     <div class="form-group">
                         <label>Category</label>
                         <select name="category" class="form-control">
-                            <option value="">— Select Category —</option>
-                            {% for cat in categories %}
-                            <option value="{{ cat.id }}">{{ cat.name }}</option>
-                            {% endfor %}
-                        </select>
+    <option value="">— Select Category —</option>
+    <option value="1">Horror</option>
+    <option value="2">Rom-Com</option>
+    <option value="3">Mystery</option>
+    <option value="4">Sci-Fi</option>
+    <option value="5">Philosophy</option>
+</select>
                     </div>
                     <div class="form-group">
                         <label>Price (Rs) *</label>
-                        <input type="number" name="price" class="form-control" step="0.01" min="0" placeholder="14.99" required>
+                        <input type="number" name="price" class="form-control" step="0.01" min="0" placeholder="00.00" required>
                     </div>
                     <div class="form-group">
                         <label>Stock Quantity *</label>
