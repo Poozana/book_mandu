@@ -42,9 +42,9 @@
                 <div style="font-size:0.8rem">{{ item.title|truncatechars:25 }} ×{{ item.quantity }}</div>
                 {% endfor %}
             </td>
-            <td><strong>${{ order.total_amount }}</strong></td>
+            <td><strong>Rs{{ order.total_amount }}</strong></td>
             <td>
-                <span class="badge {% if order.payment_status == 'paid' %}badge-paid{% else %}badge-pending{% endif %}">
+                <span class="badge {% if order.payment_status == 'paid' %}badge-paid{% else %}badge-paid{% endif %}">
                     {{ order.payment_method|upper }}<br>{{ order.payment_status|title }}
                 </span>
             </td>
