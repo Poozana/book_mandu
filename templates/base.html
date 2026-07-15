@@ -78,7 +78,7 @@
             cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem;
         }
         .user-dropdown {
-            position: absolute; right: 0; top: calc(100% + 8px);
+            position: absolute; right: 0; top: calc(100% + 2px);
             background: var(--white); border-radius: 12px; min-width: 200px;
             box-shadow: var(--shadow-lg); overflow: hidden; display: none; z-index: 999;
         }
@@ -301,13 +301,7 @@
             <a href="{% url 'wishlist' %}">Wishlist</a>
             <a href="{% url 'cart' %}">Shopping Cart</a>
         </div>
-        <div class="footer-col">
-            <h4>Info</h4>
-            <a href="#">About Us</a>
-            <a href="#">Shipping Policy</a>
-            <a href="#">Return Policy</a>
-            <a href="#">Privacy Policy</a>
-        </div>
+        
     </div>
     <div class="footer-bottom">
         <p>© 2026 Bookmandu. Built with Django. All rights reserved.</p>
