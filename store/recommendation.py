@@ -1,5 +1,5 @@
 """
-Improved hybrid recommendation system for PageTurn Books.
+Improved hybrid recommendation system for Bookmandu Books.
 
 Upgrades over the original version:
   1. Uses ALL available signals (purchases, wishlist, reviews, views) instead
@@ -47,7 +47,7 @@ WEIGHT_VIEW_OLD = 1
 WEIGHT_TFIDF = 4                # multiplier applied to text-similarity scores
 
 RECENT_VIEW_DAYS = 14
-MAX_PER_CATEGORY = 3            # diversity cap in the final list
+MAX_PER_CATEGORY = 2          # diversity cap in the final list
 
 TFIDF_CACHE_KEY = 'book_tfidf_similarity_v1'
 TFIDF_CACHE_TIMEOUT = 60 * 60 * 6  # 6 hours -- descriptions rarely change

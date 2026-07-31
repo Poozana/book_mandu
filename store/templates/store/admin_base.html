@@ -72,7 +72,7 @@
 <body>
 <aside class="sidebar">
     <div class="sidebar-brand">
-        <div class="logo">PageTurn</div>
+        <div class="logo">Bookmandu</div>
         <div class="role">Admin Panel</div>
     </div>
     <nav class="sidebar-nav">
@@ -81,8 +81,6 @@
         <a href="{% url 'admin_books' %}" class="nav-item {% block nav_books %}{% endblock %}"><i class="fas fa-book"></i> Books</a>
         <a href="{% url 'admin_orders' %}" class="nav-item {% block nav_orders %}{% endblock %}"><i class="fas fa-box"></i> Orders</a>
         <a href="{% url 'admin_users' %}" class="nav-item {% block nav_users %}{% endblock %}"><i class="fas fa-users"></i> Users</a>
-        <div class="nav-section">Analytics</div>
-        <a href="{% url 'admin_predictions' %}" class="nav-item {% block nav_predictions %}{% endblock %}"><i class="fas fa-chart-line"></i> Sales Predictions</a>
         <div class="nav-section">Store</div>
         <a href="{% url 'home' %}" class="nav-item" target="_blank"><i class="fas fa-store"></i> View Store</a>
         <a href="{% url 'admin_add_book' %}" class="nav-item {% block nav_add %}{% endblock %}"><i class="fas fa-plus-circle"></i> Add New Book</a>

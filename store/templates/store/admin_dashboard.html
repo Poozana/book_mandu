@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard — PageTurn</title>
+    <title>Admin Dashboard — Bookmandu</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
@@ -117,9 +117,7 @@
         <a href="{% url 'admin_books' %}" class="nav-item"><i class="fas fa-book"></i> Books</a>
         <a href="{% url 'admin_orders' %}" class="nav-item"><i class="fas fa-box"></i> Orders <span class="nav-badge">{{ pending_orders|length }}</span></a>
         <a href="{% url 'admin_users' %}" class="nav-item"><i class="fas fa-users"></i> Users</a>
-        <!--<div class="nav-section">Analytics</div>
-       <!-- <a href="{% url 'admin_predictions' %}" class="nav-item"><i class="fas fa-chart-line"></i> Sales Predictions</a> -->
-        <div class="nav-section">Store</div>
+       <div class="nav-section">Store</div>
         <a href="{% url 'home' %}" class="nav-item"><i class="fas fa-store"></i> View Store</a>
         <a href="{% url 'admin_add_book' %}" class="nav-item"><i class="fas fa-plus-circle"></i> Add New Book</a>
     </nav>

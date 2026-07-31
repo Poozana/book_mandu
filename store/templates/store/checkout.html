@@ -78,7 +78,7 @@
                             <label>Card Number</label>
                             <div class="input-wrap" style="position:relative">
                                 <i class="fas fa-credit-card" style="position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:#b09070;z-index:1"></i>
-                                <input type="text" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" id="card-number">
+                                <input type="text" class="form-control" placeholder="1234 5678 9012 1234" minlength="12" maxlength="19" id="card-number">
                             </div>
                         </div>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
@@ -141,7 +141,7 @@ function updatePayment() {
     cardDetails.style.display = cardChecked ? 'block' : 'none';
 }
 document.querySelectorAll('input[name="payment_method"]').forEach(r => r.addEventListener('change', updatePayment));
-document.querySelectorAll('label[id$="-option"]').forEach(l => l.addEventListener('click', function() {
+document.querySelectorAll('label[idRs="-option"]').forEach(l => l.addEventListener('click', function() {
     this.querySelector('input').checked = true; updatePayment();
 }));
 updatePayment();
@@ -155,6 +155,17 @@ document.getElementById('card-expiry').addEventListener('input', function() {
     let v = this.value.replace(/\D/g,'').substring(0,4);
     if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2);
     this.value = v;
+});
+const form = document.querySelector("form");
+
+form.addEventListener("submit", function (e) {
+    const card = document.getElementById("card-number")
+        .value.replace(/\s/g, "");
+
+    if (card.length < 12 || card.length > 16) {
+        e.preventDefault();
+        alert("Card number must contain 12 to 16 digits.");
+    }
 });
 </script>
 {% endblock %}

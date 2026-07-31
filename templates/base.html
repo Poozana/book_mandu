@@ -319,17 +319,17 @@ input && input.addEventListener('input', () => {
     const q = input.value.trim();
     if (q.length < 2) { dropdown.classList.remove('active'); return; }
     timer = setTimeout(async () => {
-        const res = await fetch(`/search/suggestions/?q=${encodeURIComponent(q)}`);
+        const res = await fetch(`/search/suggestions/?q=Rs{encodeURIComponent(q)}`);
         const data = await res.json();
         if (!data.suggestions.length) { dropdown.classList.remove('active'); return; }
         dropdown.innerHTML = data.suggestions.map(b => `
-            <div class="search-item" onclick="location.href='/books/${b.id}/'">
+            <div class="search-item" onclick="location.href='/books/Rs{b.id}/'">
                 <i class="fas fa-book" style="color:var(--amber)"></i>
                 <div class="search-item-info">
-                    <div class="search-item-title">${b.title}</div>
-                    <div class="search-item-author">${b.author}</div>
+                    <div class="search-item-title">Rs{b.title}</div>
+                    <div class="search-item-author">Rs{b.author}</div>
                 </div>
-                <span class="search-item-price">$${b.price}</span>
+                <span class="search-item-price">Rs{b.price}</span>
             </div>`).join('');
         dropdown.classList.add('active');
     }, 300);

@@ -112,6 +112,17 @@ class Order(models.Model):
         ('cod', 'Cash on Delivery'),
     ]
 
+    def save(self, *args, **kwargs):
+        if self.payment_method == 'cod' and self.status == 'delivered' and self.payment_status == 'pending':
+            self.payment_status = 'paid'
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"Order #{self.id} by {self.user.username}"
+
+    class Meta:
+        ordering = ['-created_at']
+
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='orders')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHOD_CHOICES, default='card')
